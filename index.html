@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LNG liquefaction train in 3D</title>
+<meta name="claude:search" content="An interactive 3D model of a large LNG liquefaction train of 7 to 8 million tonnes a year, using propane, mixed refrigerant and nitrogen cooling (AP-X type). Orbit and zoom a full plant with columns, compressors, gas turbines, coil-wound exchangers, pipe rack, flare and tanks; tap any item for its data sheet, make shells see-through, switch pipe services on and off, or follow the gas on a guided tour. Similar to a digital twin or plant walkthrough.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12201f);--ink:light-dark(#10211f,#eaf1ef);--mute:light-dark(#54645f,#9db0ab);--rule:light-dark(#d5dcd9,#2b3d3a);
+ --deep:#0c3b3a;--hot:#ff6b1a;--soft:light-dark(#eff3f1,#1b2d2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}
+header{grid-column:1/-1;background:var(--deep);color:#fff;padding:10px 20px;display:flex;flex-wrap:wrap;gap:2px 20px;align-items:baseline}
+h1{font:600 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}header p{margin:0;color:#c5d9d5;font-size:15px}
+h2{font:600 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 6px;text-wrap:balance}h3{font-size:15px;font-weight:600;margin:18px 0 6px}
+#view{position:relative;overflow:hidden;touch-action:none}canvas{display:block;outline:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;background:var(--soft);z-index:3}
+#labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:600;padding:1px 7px;border-radius:3px;background:#fff;color:#10211f;pointer-events:none;will-change:transform}
+#labels .area{background:var(--deep);color:#fff;font-size:14px}
+.bar{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.bar>*{pointer-events:auto}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:4px;padding:0 13px;cursor:pointer}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+button.go{background:var(--hot);border-color:var(--hot);color:#1d0c00;font-weight:600}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+aside{border-left:1px solid var(--rule);display:flex;flex-direction:column;background:var(--bg)}
+[role=tablist]{display:flex;border-bottom:1px solid var(--rule);padding:8px;gap:4px}[role=tablist] button{flex:1 1 auto;border-color:transparent;padding:0 8px}[role=tablist] button[aria-selected=true]{border-color:var(--deep)}
+.pane{overflow:auto;padding:16px 18px 24px;flex:1;overscroll-behavior:contain}.pane[hidden]{display:none}.pane p{margin:0 0 12px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 14px}dt{color:var(--mute)}dd{margin:0;font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1 1 auto}
+.mute{color:var(--mute);font-size:14px}
+#find{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:var(--soft);font-size:16px}
+#list button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:8px 2px;align-items:baseline;background:none}#list b{font-weight:600;flex:0 0 104px;font-size:14px}
+#list button:hover{background:var(--soft)}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--rule);cursor:pointer}.sw input{width:20px;height:20px;accent-color:var(--deep);margin:0}.sw i{width:26px;height:8px;border-radius:4px;margin-left:auto}
+#cap{width:100%;accent-color:var(--hot);min-height:44px;margin:0}.big{font:600 46px/1 "Barlow Condensed","Arial Narrow",sans-serif;display:block}
+.pw{display:grid;grid-template-columns:120px minmax(0,1fr) 62px;gap:8px;align-items:center;margin:6px 0;font-size:15px}.pw i{height:16px;display:block}.pw b{text-align:right;font-weight:600}
+a{color:inherit}ul{padding-left:18px;margin:0 0 12px}li{margin-bottom:6px}
+@media(max-width:820px){body{grid-template:auto minmax(0,1fr) 44%/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--rule)}header{padding:8px 14px}h1{font-size:21px}header p{display:none}[role=tablist]{padding:5px}.pane{padding:12px 16px 20px}.bar{left:8px;right:8px;bottom:8px}.bar{flex-wrap:nowrap}.bar button,.bar select{padding:0 9px;font-size:15px;white-space:nowrap}.bar select{flex:1 1 60px}}
+@media(max-width:820px) and (orientation:landscape),(max-height:480px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 44%}header p{display:none}}
+</style>
+</head>
+<body>
+<header><h1>LNG liquefaction train, 7.8 MMTPA</h1><p>AP-X type: propane, mixed refrigerant and nitrogen cooling</p></header>
+<main id="view" aria-label="3D model"><div id="load">Building the plant model…</div><div id="labels" aria-hidden="true"></div>
+<div class="bar"><select id="goto" aria-label="Go to an area"><option value="">Whole plant</option></select><button id="xray" aria-pressed="false">See inside</button><button id="flow" aria-pressed="true">Flow</button><button id="lab" aria-pressed="true">Labels</button></div></main>
+<aside><div role="tablist" aria-label="Panels"><button role="tab" id="t-tour" aria-controls="p-tour">Tour</button><button role="tab" id="t-item" aria-controls="p-item">Equipment</button><button role="tab" id="t-layers" aria-controls="p-layers">Layers</button><button role="tab" id="t-basis" aria-controls="p-basis">Design</button></div>
+<section class="pane" id="p-tour" role="tabpanel" aria-labelledby="t-tour"></section>
+<section class="pane" id="p-item" role="tabpanel" aria-labelledby="t-item" hidden><div id="card"></div><input id="find" type="search" placeholder="Search tag or name" aria-label="Search equipment"><div id="list"></div></section>
+<section class="pane" id="p-layers" role="tabpanel" aria-labelledby="t-layers" hidden></section>
+<section class="pane" id="p-basis" role="tabpanel" aria-labelledby="t-basis" hidden>
+<label for="cap"><output class="big" id="capv"></output>million tonnes of LNG a year</label><input id="cap" type="range" min="7" max="8" step="0.1" value="7.8">
+<p class="mute">The slider rescales the flows below. The 3D model stays drawn for 7.8.</p><dl id="nums"></dl>
+<h3>Refrigeration power, MW</h3><div id="power"></div>
+<h3>What is published and what is assumed</h3>
+<ul><li>Published: 7.8 MMTPA per train, three Frame 9E strings with 45 MW motor-generators, about 275 MW of refrigeration, LNG at -115 °C before and -150 °C after nitrogen subcooling, and exchangers up to 5 m by 55 m and 500 t.</li>
+<li>Assumed for this model: the plot layout, tags, pipe routes, vessel sizes, refrigerant pressures, power split and tank sizes. They are engineering estimates, not a vendor design, and must not be used for construction.</li>
+<li>Sulphur recovery, helium recovery, the seawater intake and the jetty are outside the model.</li></ul>
+<h3>Sources</h3><ul>
+<li><a href="https://www.airproducts.co.uk/-/media/files/en/lng/lng-technology-enables-largest-lng-trains.pdf">Air Products: technology for the largest LNG trains</a></li>
+<li><a href="https://bakerhughes.com/sites/bakerhughes/files/2020-09/BakerHughes_Case_QatagasLNG_A4-092820.pdf">Baker Hughes: Qatargas mega-train case study</a></li>
+<li><a href="https://www.ogj.com/general-interest/companies/article/17228343/worlds-largest-lng-compressors-designed-tested-for-qatargas-ii">Oil &amp; Gas Journal: Qatargas II compressors</a></li>
+<li><a href="https://www.slideshare.net/slideshow/ps42/1970596">Qatargas II conference slides (temperatures, 275 MW)</a></li>
+<li><a href="https://prd-in.airproducts.com/-/media/files/en/lng/coiled-and-ready-for-higher-capacity-lng-article.pdf">Air Products: coil-wound exchanger construction</a></li>
+<li><a href="https://www.gasprocessingnews.com/articles/2019/02/gas-pretreatment-considerations-for-lng-plants-feeding-with-pipeline-quality-gas">Gas Processing News: feed gas limits</a></li></ul></section></aside>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="./app.js"></script>
+</body></html>
