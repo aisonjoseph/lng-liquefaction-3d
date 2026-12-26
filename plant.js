@@ -1,11 +1,11 @@
 // The plant: equipment by area, then pipelines. Sizes are concept values for one 7.8 MMTPA AP-X train.
-import { C, item, items, box, cyl, ball, ring, beam, deck, ringDeck, ladder, stairs, nozzle, tower, drum, exchanger, kettle, pump, airCooler,
+import { C, item, items, zone, box, cyl, ball, ring, beam, deck, ringDeck, ladder, stairs, nozzle, tower, drum, exchanger, kettle, pump, airCooler,
   casing, gasTurbine, crane, building, stack, tank, coil, pipe, rackPipe, supports, rail } from './kit.js';
 
 export const AREAS = {
   inlet: 'Gas reception', agru: 'Acid gas removal', dry: 'Dehydration and mercury', frac: 'Heavies removal and fractionation',
   c3: 'Propane precooling', mr: 'Mixed refrigerant and liquefaction', n2: 'Nitrogen subcooling', end: 'End flash and rundown',
-  util: 'Utilities', flare: 'Flare', store: 'LNG storage', civil: 'Rack and structures' };
+  util: 'Utilities', flare: 'Flare', store: 'LNG storage', sru: 'Sulphur recovery', he: 'Helium recovery', ccs: 'CO₂ compression (North Field East)', jetty: 'Jetty and ships', civil: 'Rack and structures' };
 const I = (area, id, name, size, cond, text, draw) => item({ area, id, name, size, cond, text }, draw);
 
 // ---------------------------------------------------------------- gas reception
@@ -21,7 +21,7 @@ I('inlet', 'F-1001 A/B', 'Filter coalescers', '2 × 2.4 m dia × 7 m', '71 bar',
 // ---------------------------------------------------------------- acid gas removal
 I('agru', 'C-1101', 'Acid gas absorber', '5.6 m dia × 36 m', '70 bar, 40 °C top', 'Activated amine flows down and takes up CO₂ and H₂S from the rising gas. Treated gas leaves with under 50 ppmv CO₂ and under 4 ppmv H₂S, so nothing freezes downstream.', () => tower(-125, -29, 2.8, 36, { skirt: 4, trays: 26, mist: 1, decks: [13, 22, 31, 39.6] }));
 I('agru', 'V-1101', 'Rich amine flash drum', '4 m dia × 13 m', '7 bar', 'Lets dissolved hydrocarbons flash out of the rich amine, for use as fuel.', () => drum(-113, 5, -29, 2, 13, 'z', { liquid: .5, deck: 1 }));
-I('agru', 'C-1102', 'Amine regenerator', '6.8 m dia × 31 m', '2 bar, 125 °C bottom', 'Steam strips the acid gas back out of the amine. The acid gas goes to sulphur recovery, which is outside this model.', () => tower(-97, -28, 3.4, 31, { skirt: 4, trays: 22, mist: 1, color: 0xe2d8c6, decks: [12, 22, 34.6] }));
+I('agru', 'C-1102', 'Amine regenerator', '6.8 m dia × 31 m', '2 bar, 125 °C bottom', 'Steam strips the acid gas back out of the amine. The acid gas goes to the sulphur recovery unit.', () => tower(-97, -28, 3.4, 31, { skirt: 4, trays: 22, mist: 1, color: 0xe2d8c6, decks: [12, 22, 34.6] }));
 I('agru', 'E-1102 A-D', 'Regenerator reboilers', '4 × 2.2 m dia × 10 m', 'Low-pressure steam', 'Boil the amine at the foot of the regenerator, using steam raised from gas turbine exhaust.', () => { for (const x of [-105, -100.5, -93.5, -89]) exchanger(x, 3, -44, 1.1, 10); });
 I('agru', 'V-1102', 'Regenerator reflux drum', '3.2 m dia × 8 m', '1.8 bar, 50 °C', 'Separates condensed water from the acid gas and returns the water to the column.', () => tower(-84, -24, 1.6, 8, { liquid: .35 }));
 I('agru', 'E-1101', 'Lean/rich amine exchangers', '4 plate units', '', 'Hot lean amine preheats the cold rich amine, which cuts the steam needed by about half.', () => { for (let i = 0; i < 4; i++) { const x = -118 + i * 3; box(x, 2.6, -47, 1.6, 3.6, 5, C.motor, 'shell'); for (const s of [-1, 1]) box(x, 2.6, -47 + s * 2.7, 1.9, 4.2, .3, C.steel); for (let k = 0; k < 14; k++) box(x, 2.6, -49.2 + k * .34, 1.4, 3.2, .08, C.tray, 'inner'); box(x, .4, -47, 2, .8, 6, C.conc); } });
@@ -41,8 +41,8 @@ I('dry', 'V-1202', 'Regeneration gas knock-out drum', '2.4 m dia × 6 m', '64 ba
 I('dry', 'E-1201', 'Regeneration gas cooler', '3 bays', '260 to 50 °C', 'Air cooler that condenses water from the spent regeneration gas.', () => { for (let i = 0; i < 3; i++) airCooler(-58 + i * 4.6, 0, 4.6, 13); });
 
 // ---------------------------------------------------------------- heavies, fractionation
-I('frac', 'C-1301', 'Scrub column', '4.8 m dia × 27 m', '62 bar, -35 °C top', 'Washes out C₅+ and benzene, which would freeze, and recovers the ethane and propane used as refrigerant make-up.', () => tower(-4, -27, 2.4, 27, { skirt: 4, trays: 18, mist: 1, color: C.cold, decks: [14, 23, 30.6] }));
-I('frac', 'V-1301', 'Scrub column reflux drum', '3.6 m dia × 8 m', '61 bar, -35 °C', 'Splits the chilled overhead: liquid returns as reflux and gas goes on to liquefaction.', () => tower(5, -24, 1.8, 8, { liquid: .35, color: C.cold }));
+I('frac', 'C-1301', 'Scrub column', '4.8 m dia × 27 m', '62 bar, -30 °C top', 'Washes out C₅+ and benzene, which would freeze, and recovers the ethane and propane used as refrigerant make-up.', () => tower(-4, -27, 2.4, 27, { skirt: 4, trays: 18, mist: 1, color: C.cold, decks: [14, 23, 30.6] }));
+I('frac', 'V-1301', 'Scrub column reflux drum', '3.6 m dia × 8 m', '61 bar, -30 °C', 'Splits the chilled overhead: liquid returns as reflux and gas goes on to liquefaction.', () => tower(5, -24, 1.8, 8, { liquid: .35, color: C.cold }));
 I('frac', 'E-1301', 'Scrub column reboiler', '1.8 m dia × 8 m', 'Low-pressure steam', 'Drives light gas back up the column.', () => exchanger(-4, 2.6, -42, .9, 8));
 const frac = [[13, 1.5, 28, 'C-1302', 'Deethanizer', '30 bar', 'Takes ethane overhead for refrigerant make-up or fuel.', 24], [22, 1.4, 32, 'C-1303', 'Depropanizer', '17 bar', 'Makes the propane for refrigerant make-up and LPG export.', 28], [31, 1.1, 25, 'C-1304', 'Debutanizer', '7 bar', 'Splits butane from stabilised condensate.', 22]];
 frac.forEach(([x, r, h, id, n, p, t, tr], i) => {
@@ -87,15 +87,15 @@ I('c3', 'E-1622', 'Propane subcooler', '2.4 m dia × 14 m', 'to 40 °C', 'Cools 
 I('mr', 'V-1411', 'MR suction drum', '5.6 m dia × 9 m', '3.5 bar, -36 °C', 'Protects the mixed refrigerant compressor from liquid.', () => tower(63, 26, 2.8, 9, { color: C.cold, mist: 1, liquid: .12 }));
 I('mr', 'E-1411 A/B', 'MR intercoolers', '2 × 3 m dia × 16 m', 'to 40 °C', 'Cool the refrigerant between the two compressor casings.', () => { for (const y of [2.8, 7.2]) exchanger(47, y, 31, 1.5, 15); for (const z of [27, 35]) for (const s of [-1.8, 1.8]) beam([47 + s, 0, z], [47 + s, 7, z], .4); });
 I('mr', 'E-1412 A/B', 'MR aftercoolers', '2 × 3 m dia × 16 m', '55 bar, to 40 °C', 'Cool the compressed refrigerant before the propane chillers.', () => { for (const y of [2.8, 7.2]) exchanger(54, y, 31, 1.5, 15); for (const z of [27, 35]) for (const s of [-1.8, 1.8]) beam([54 + s, 0, z], [54 + s, 7, z], .4); });
-I('mr', 'V-1401', 'High-pressure MR separator', '5 m dia × 13 m', '50 bar, -33 °C', 'Splits the partly condensed refrigerant. The heavy liquid does the first part of the liquefaction and the light vapour the last.', () => tower(86, -27, 2.5, 13, { color: C.cold, liquid: .4, mist: 1 }));
-I('mr', 'E-1401', 'Main cryogenic heat exchanger (MCHE)', '5.2 m dia × 54 m, about 500 t', '-33 °C bottom, -115 °C top', 'The heart of the plant. Gas rises through hundreds of kilometres of aluminium tube wound round a mandrel, while mixed refrigerant falls and boils over the outside. LNG leaves the top at about -115 °C.', () => {
+I('mr', 'V-1401', 'High-pressure MR separator', '5 m dia × 13 m', '50 bar, -30 °C', 'Splits the partly condensed refrigerant. The heavy liquid does the first part of the liquefaction and the light vapour the last.', () => tower(86, -27, 2.5, 13, { color: C.cold, liquid: .4, mist: 1 }));
+I('mr', 'E-1401', 'Main cryogenic heat exchanger (MCHE)', '5.2 m dia × 54 m, about 500 t', '-30 °C bottom, -115 °C top', 'The heart of the plant. Gas rises through hundreds of kilometres of aluminium tube wound round a mandrel, while mixed refrigerant falls and boils over the outside. LNG leaves the top at about -115 °C.', () => {
   const x = 104, z = -32; cyl(x, 2, z, 2.9, 4, C.conc, 'y', 'steel', 12); cyl(x, 24, z, 2.9, 40, C.cold, 'y', 'shell', 30); cyl(x, 45.4, z, 2.5, 3, C.cold, 'y', 'shell', 30, 2.3); cyl(x, 50.4, z, 2.3, 7, C.cold, 'y', 'shell', 30); ball(x, 53.9, z, 2.3, 1.3, 2.3, C.cold); ball(x, 4, z, 2.9, 1, 2.9, C.cold);
   for (let y = 7; y < 52; y += 4.5) ring(x, y, z, y > 44 ? 2.4 : 2.92, .05, C.clad, 'y', 'shell');
   cyl(x, 29, z, .5, 48, C.grate, 'y', 'inner', 12); for (const [a, b, c] of [[6, 23, 0xd98b43], [25.5, 42, 0xc9b04a], [47, 52.5, 0x4f9fd6]]) { for (const [r, p] of [[.95, .75], [1.55, .7], [2.1, .65]]) coil(x, z, r, a, b, p, .17, c, r * 3); cyl(x, b + .9, z, 2.1, .25, C.tray, 'y', 'inner'); cyl(x, a - .5, z, 2.1, .2, C.tray, 'y', 'inner'); }
   for (const y of [24.2, 44]) { nozzle(x + 3.1, y, z, .5, 1.4, 'x', C.clad); } nozzle(x, 5.2, z + 3.1, .9, 1.4, 'z', C.clad);
   for (let y = 9; y < 55; y += 9) ringDeck(x, y, z, y > 44 ? 2.35 : 2.92, 1.7); });
 I('civil', 'ST-1401', 'Cold section stair tower', '56 m high', '', 'Access to every platform on the main and subcooling exchangers.', () => { stairs(104, -39.6, 0, 54.6, 6, 1.2); for (const a of [-1, 1]) for (const b of [-40.6, -37]) beam([104 + a * 4.5, 0, b], [104 + a * 4.5, 56, b], .35); for (let y = 9; y < 55; y += 9) box(104, y, -36.2, 2, .15, 2.4, C.grate); });
-I('mr', 'TX-1401', 'MR liquid expander', '1 × 100%, in-line turbine', '50 to 8 bar', 'Recovers power from the high-pressure refrigerant liquid in place of a throttling valve, which adds a little LNG for free.', () => { cyl(95, 3, -47, 1.1, 5, C.cold, 'y'); cyl(95, 6.2, -47, .7, 1.6, C.motor, 'y', 'steel'); box(95, .3, -47, 4, .6, 4, C.conc); cyl(95, 3, -47, .6, 3, C.inner, 'y', 'inner'); });
+I('mr', 'TX-1401', 'MR liquid expander', '1 × 100%, in-line turbine', '50 to 5 bar, about -75 °C', 'Takes the refrigerant liquid after it has been subcooled in the main exchanger and recovers power from it, in place of a throttling valve, which adds a little LNG for free.', () => { cyl(95, 3, -47, 1.1, 5, C.cold, 'y'); cyl(95, 6.2, -47, .7, 1.6, C.motor, 'y', 'steel'); box(95, .3, -47, 4, .6, 4, C.conc); cyl(95, 3, -47, .6, 3, C.inner, 'y', 'inner'); });
 I('mr', 'JT-1401', 'Refrigerant letdown valves', '2 × 24 in', '', 'Expand the two refrigerant streams into the shell of the main exchanger.', () => { for (const [y, z] of [[24.2, -32], [44, -32]]) { cyl(108.6, y, z, .5, 1.6, C.cold, 'x', 'steel'); cyl(108.6, y + 1.2, z, .16, 1.4, C.steel, 'y', 'steel'); cyl(108.6, y + 2.2, z, .8, .5, 0xc8323a, 'y', 'steel'); } });
 I('mr', 'V-1901 A-D', 'Refrigerant make-up storage', '4 × 4 m dia × 24 m bullets', 'Ethane and propane', 'Stores the refrigerant components made in the fractionation unit.', () => { for (let i = 0; i < 4; i++) drum(-78, 3.6, 76 + i * 6.5, 2, 24, 'x', { liquid: .7 }); for (const [a, b, c, d] of [[-94, 71, -62, 71], [-94, 100, -62, 100], [-94, 71, -94, 100], [-62, 71, -62, 100]]) box((a + c) / 2, .6, (b + d) / 2, Math.abs(a - c) + .3, 1.2, Math.abs(b - d) + .3, C.conc); });
 
@@ -120,7 +120,7 @@ I('end', 'K-1701', 'Fuel gas compressor', '2 × 100%, motor driven', '1 to 27 ba
 I('util', 'SS-01', 'Main substation', '38 × 16 m', 'Plant power distribution', 'Receives the power exported by the string generators and the steam turbines, and feeds every motor.', () => { building(-190, 32, 38, 8, 16, 4); for (let i = 0; i < 4; i++) { const x = -204 + i * 9; box(x, 2.4, 47, 4, 3.6, 3, C.pump); for (const s of [-1, 0, 1]) cyl(x + s, 4.9, 47, .18, 1.4, C.hot, 'y', 'steel', 8); for (const s of [-1, 1]) box(x + s * 2.6, 2.4, 47, .6, 3, 2.6, C.steel); box(x + 4.5, 2.5, 47, .3, 5, 5, C.conc); } });
 I('util', 'CB-01', 'Local control building', '30 × 16 m, blast resistant', '', 'Houses the control and safety systems for the train.', () => building(-192, 74, 30, 6, 16, 3));
 I('util', 'P-1801 A-F', 'Cooling water pumps', '6 pumps, one spare', 'About 42,000 m³/h in total', 'Circulate the closed fresh cooling water loop.', () => { for (let i = 0; i < 6; i++) pump(-160 + i * 5, 24, 1.7); });
-I('util', 'E-1801', 'Seawater plate exchangers', '12 plate units', '37 to 47 °C loop', 'Pass the train’s waste heat, close to 500 MW, from the closed loop to seawater.', () => { for (let i = 0; i < 12; i++) { const x = -160 + (i % 6) * 5, z = i < 6 ? 42 : 53; box(x, 2.9, z, 2.2, 4.2, 6, C.motor, 'shell'); for (const s of [-1, 1]) box(x, 2.9, z + s * 3.2, 2.6, 4.8, .35, C.steel); for (let k = 0; k < 14; k++) box(x, 2.9, z - 2.8 + k * .43, 2, 3.8, .08, C.tray, 'inner'); box(x, .4, z, 2.8, .8, 7, C.conc); } for (const z of [37.4, 58]) cyl(-147, 1.6, z, .9, 32, 0x3d6f8e, 'x', 'steel'); });
+I('util', 'E-1801', 'Seawater plate exchangers', '12 plate units', '33 to 43 °C loop', 'Pass the train’s waste heat, close to 500 MW, from the closed loop to seawater.', () => { for (let i = 0; i < 12; i++) { const x = -160 + (i % 6) * 5, z = i < 6 ? 42 : 53; box(x, 2.9, z, 2.2, 4.2, 6, C.motor, 'shell'); for (const s of [-1, 1]) box(x, 2.9, z + s * 3.2, 2.6, 4.8, .35, C.steel); for (let k = 0; k < 14; k++) box(x, 2.9, z - 2.8 + k * .43, 2, 3.8, .08, C.tray, 'inner'); box(x, .4, z, 2.8, .8, 7, C.conc); } for (const z of [37.4, 58]) cyl(-147, 1.6, z, .9, 32, 0x3d6f8e, 'x', 'steel'); });
 I('util', 'T-1801', 'Demineralised water tank', '14 m dia × 12 m', '', 'Boiler and amine make-up water.', () => tank(-110, 32, 7, 12));
 I('util', 'T-1802', 'Firewater tanks and pumps', '2 × 18 m dia × 12 m', '', 'Dedicated firewater with diesel and electric pumps.', () => { tank(-110, 60, 9, 12); tank(-110, 84, 9, 12); for (const z of [64, 70, 76]) pump(-125, z, 1.2, 'x'); });
 I('util', 'G-1901', 'Steam turbine generators', '2 machines', 'Fed by the waste heat boilers', 'Turn surplus boiler steam into the plant’s electricity.', () => { building(-155, 84, 30, 15, 18, 3); for (const x of [-162, -148]) { cyl(x, 5, 84, 1.8, 6, C.motor, 'z', 'inner'); cyl(x, 5, 90, 1.6, 4, C.inner, 'z', 'inner'); } });
@@ -129,6 +129,7 @@ I('util', 'V-1902', 'Fuel gas mixing drum', '3 m dia × 9 m', '26 bar', 'Blends 
 I('util', 'D-1901', 'Emergency diesel generators', '3 containers', '', 'Keep safety systems and lighting alive in a blackout.', () => { for (let i = 0; i < 3; i++) { box(-199 + i * 9, 2, 98, 7, 3.4, 3.2, 0x5c7f52); cyl(-201 + i * 9, 4.6, 98, .22, 2, C.dark, 'y', 'steel', 8); } });
 
 // ---------------------------------------------------------------- flare
+zone('site');
 I('flare', 'FL-1901', 'Wet and dry flare stack', '3 risers, 125 m derrick', 'Emergency relief', 'Burns gas released in an upset, set well away to keep its heat off the plant. Cold dry gas and warm wet gas have separate risers so that nothing freezes.', () => {
   const x = -262, z = -150, H = 125, w = y => 11 * (1 - y / H * .78); for (let y = 0; y < H; y += 12.5) { const a = w(y), b = w(y + 12.5), q = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; for (let i = 0; i < 4; i++) { const [p, r] = [q[i], q[(i + 1) % 4]], P = (m, k, yy) => [x + m[0] * k, yy, z + m[1] * k]; beam(P(p, a, y), P(p, b, y + 12.5), .55); beam(P(p, a, y), P(r, b, y + 12.5), .3); beam(P(p, b, y + 12.5), P(r, b, y + 12.5), .3); } }
   for (const [d, r] of [[-1.6, .75], [0, .75], [1.6, .55]]) { cyl(x + d, 66, z, r, 132, C.clad, 'y', 'steel', 14); cyl(x + d, 133.5, z, r * 1.2, 3, C.dark, 'y', 'steel', 14); } ringDeck(x, 124, z, 2.6, 1.6); });
@@ -144,6 +145,7 @@ function put(x, z) { for (let i = 0; i < 9; i++) { const a0 = i / 9, a1 = (i + 1
 I('store', 'K-2001 A/B', 'Boil-off gas compressors', '2 × 100%', '1 to 27 bar', 'Recover the vapour that boils off the tanks and send it to fuel.', () => { for (const z of [-9, 9]) { box(226, 1, z, 12, 2, 5, C.conc); cyl(223, 3.8, z, 1.3, 3.4, C.motor, 'x', 'steel'); cyl(229, 3.8, z, 1.5, 3.4, C.cold, 'x'); cyl(226, 3.8, z, .3, 3, C.rail, 'x', 'steel'); box(226, 9.4, z, 16, .25, 9, C.roof, 'roof'); for (const a of [-7, 7]) for (const b of [-4, 4]) beam([226 + a, 0, z + b], [226 + a, 9.3, z + b], .35); } });
 
 // ================================================================ pipelines
+zone('train');
 const F = 'feed', L = 'lng', P = 'c3', R = 'mr', G = 'n2', A = 'amine', H = 'ngl', U = 'fuel', W = 'cw', S = 'steam', X = 'flare';
 pipe(F, 'Wellstream from offshore, line A', .43, [[-330, 1.6, -34], [-196, 1.6, -34], [-196, 1.6, -50], [-213, 1.6, -50], [-213, 2.6, -56.5]]);
 pipe(F, 'Wellstream from offshore, line B', .43, [[-330, 1.6, -40], [-194, 1.6, -40], [-194, 1.6, -52], [-215, 1.6, -52], [-215, 2.6, -67], [-213, 2.6, -67]]);
@@ -176,9 +178,11 @@ pipe(L, 'LNG to end flash drum', .5, [[161, 2, -48], [164.5, 2, -48], [164.5, 14
 pipe(L, 'LNG to rundown pumps', .5, [[161, 9, -29], [161, 5.6, -29], [166, 5.6, -29], [166, 5.6, -43], [177, 5.6, -43], [177, 2.4, -43], [177, 2.4, -46.3]]);
 for (const x of [168, 172.5]) pipe(L, 'LNG to rundown pumps', .35, [[x, 5.6, -43], [x, 2.4, -43], [x, 2.4, -46.3]]);
 pipe(L, 'LNG rundown header', .4, [[168, 3, -47.8], [168, 3, -51], [193, 3, -51], [193, 7, -51], [193, 7, -3], [240, 7, -3]]);
+zone('site');
 pipe(L, 'LNG to tank A', .4, [[240, 7, -3], [240, 7, -62], [246, 7, -62], [246, 54, -62], [268, 54, -62], [268, 50, -62]]);
 pipe(L, 'LNG to tank B', .4, [[240, 7, -3], [240, 7, 62], [246, 7, 62], [246, 54, 62], [268, 54, 62], [268, 50, 62]]);
-for (const s of [-1, 1]) pipe(L, 'LNG loading line to jetty', .5, [[272, 53, s * 65], [272, 56, s * 65], [246.6, 56, s * 65], [246.6, 9.4, s * 65], [246.6, 9.4, s * 4], [360, 9.4, s * 4], [390, 9.4, s * 4]]);
+for (const s of [-1, 1]) pipe(L, 'LNG loading line to jetty', .5, [[272, 53, s * 65], [272, 56, s * 65], [246.6, 56, s * 65], [246.6, 9.4, s * 65], [246.6, 9.4, s * 4], [360, 9.4, s * 4], [398, 9.4, s * 4]]);
+zone('train');
 
 const sd = [[6, 30], [-1.5, 30], [6, 20], [-1.5, 20]];     // suction drum for each propane level
 lv.forEach(([l], i) => { const x = 45 + i * 8.6, r = [.55, .65, .75, .9][i], [dx, dz] = sd[i];
@@ -203,7 +207,8 @@ rackPipe(R, 'High-pressure MR to propane chillers', .55, 0, [54, 1.2, 25, 14], [
 for (let i = 0; i < 3; i++) { const x = 45 + i * 8.6; pipe(R, 'MR between propane chillers', .5, [[x, i % 2 ? 2.4 : 4.2, -38], [x, i % 2 ? 2.4 : 4.2, -36.2], [x + 8.6, i % 2 ? 2.4 : 4.2, -36.2], [x + 8.6, 3, -38]]); }
 pipe(R, 'Two-phase MR to separator', .6, [[70.8, 3, -56], [70.8, 3, -59], [80, 3, -59], [80, 10, -59], [80, 10, -28], [84, 10, -27.5]]);
 pipe(R, 'MR vapour to MCHE', .45, [[86, 17, -27], [86, 19, -27], [98, 19, -27], [98, 5.6, -27], [101.6, 5.6, -31]]);
-pipe(R, 'MR liquid to expander', .4, [[86, 3, -28], [86, 1.4, -32], [90, 1.4, -47], [93.8, 2, -47]]); pipe(R, 'MR liquid to middle of MCHE', .4, [[95, 1.4, -48], [95, 1.4, -52], [111, 1.4, -52], [111, 24.2, -52], [111, 24.2, -32], [107, 24.2, -32]]);
+pipe(R, 'MR liquid to MCHE warm bundle', .4, [[86, 3, -28], [86, 1.4, -31], [99, 1.4, -31], [99, 7, -33], [101.4, 7, -33]]);
+pipe(R, 'Subcooled MR liquid to expander', .4, [[101.2, 22.5, -33], [97.5, 22.5, -33], [97.5, 8.4, -33], [97.5, 8.4, -44], [95, 8.4, -47], [95, 7, -47]]); pipe(R, 'Expanded MR liquid to MCHE shell', .4, [[95, 1.4, -48], [95, 1.4, -52], [111, 1.4, -52], [111, 24.2, -52], [111, 24.2, -32], [107, 24.2, -32]]);
 pipe(R, 'Condensed MR vapour to top of MCHE', .32, [[104, 53, -30], [109.8, 53, -30], [109.8, 44, -30], [109.8, 44, -32], [106, 44, -32]]);
 
 rackPipe(G, 'Warm nitrogen to compressor suction', .75, 2, [137, 25, -28, -23, 141.5], [121, 9, 24.2, 13]);
@@ -231,45 +236,39 @@ rackPipe(A, 'Lean amine to air cooler', .35, 0, [-126.5, 3, -48.4, -41, -135], [
 rackPipe(A, 'Cool lean amine to absorber', .35, 1, [-100, 18, 6, 9, -99], [-128, 34, -29, -22, -131]);
 for (const x of [-105, -89]) pipe(A, 'Reboiler loop', .4, [[x, 4.6, -44], [x, 7.4, -44], [x < -97 ? -101 : -93, 7.4, -36], [x < -97 ? -99.6 : -94.6, 7.4, -30]]);
 rackPipe(X, 'Regenerator overhead to condenser', .6, 2, [-97, 37, -28, -22, -91], [-93, 18, -6, -9]);
-pipe(X, 'Acid gas to sulphur recovery', .4, [[-84, 12, -24], [-84, 13.4, -24], [-84, 13.4, -70], [-84, 6, -70], [-84, 6, -120]]);
 
-const fg = rackPipe(U, 'Fuel gas to mixing drum', .3, 0, [186, 5.4, -29, -14], [-60, 8, 34, 12]);
+export const fg = rackPipe(U, 'Fuel gas to mixing drum', .3, 0, [186, 5.4, -29, -14], [-60, 8, 34, 12]);
 const ft = rackPipe(U, 'Fuel gas to gas turbines', .28, 1, [-60, 12.6, 36, 13, -56], [155.5, 3, 72, 14]);
 pipe(U, 'Fuel gas to nitrogen turbine', .22, [[155.5, 3, 72], [139, 3, 72], [139, 5, 68]]);
 [X1, X2].forEach(x => pipe(U, 'Fuel gas to turbine', .22, [[x - 8.5, ft.y, ft.z], [x - 8.5, ft.yc, ft.z], [x - 8.5, ft.yc, 15], [x - 8.5, 3, 15], [x - 8.5, 3, 68], [x - 2.6, 5, 68]]));
 pipe(U, 'Flash gas to cold recovery', .45, [[161, 22, -29], [161, 24, -29], [172, 24, -29], [172, 15, -28]]); pipe(U, 'Flash gas to fuel compressor', .4, [[172, 2, -29], [172, 2, -32.5], [186, 2, -32.5], [186, 2.4, -31]]);
-pipe(U, 'Boil-off gas from tank A', .4, [[270, 52, -58], [270, 54, -56], [243, 54, -56], [243, 5.4, -56], [243, 5.4, -9], [231, 4, -9]]); pipe(U, 'Boil-off gas from tank B', .4, [[270, 52, 66], [270, 54, 68], [243, 54, 68], [243, 5.4, 68], [243, 5.4, 9], [231, 4, 9]]);
+zone('site'); pipe(U, 'Boil-off gas from tank A', .4, [[270, 52, -58], [270, 54, -56], [243, 54, -56], [243, 5.4, -56], [243, 5.4, -9], [231, 4, -9]]); pipe(U, 'Boil-off gas from tank B', .4, [[270, 52, 66], [270, 54, 68], [243, 54, 68], [243, 5.4, 68], [243, 5.4, 9], [231, 4, 9]]);
 pipe(U, 'Boil-off gas to fuel system', .3, [[229, 5.4, 9], [229, 11, 9], [229, 11, 5], [185, 11, 5], [185, 11, fg.z], [185, fg.y, fg.z]]);
-pipe(U, 'Hot regeneration gas to sieves', .3, [[-46, 11, -57], [-46, 16.6, -57], [-46, 16.6, -34], [-47.5, 15.4, -33]]); pipe(U, 'Spent regeneration gas', .3, [[-39, 13.8, -37], [-39, 17.6, -37], [-39, 17.6, -8], [-48, 17.6, -5]]); pipe(U, 'Regeneration gas to compressors', .28, [[-34, 12, -55], [-34, 13, -55], [-34, 13, -70], [-57, 5, -70], [-57, 2, -61]]);
+zone('train'); pipe(U, 'Hot regeneration gas to sieves', .3, [[-46, 11, -57], [-46, 16.6, -57], [-46, 16.6, -34], [-47.5, 15.4, -33]]); pipe(U, 'Spent regeneration gas', .3, [[-39, 13.8, -37], [-39, 17.6, -37], [-39, 17.6, -8], [-48, 17.6, -5]]); pipe(U, 'Regeneration gas to compressors', .28, [[-34, 12, -55], [-34, 13, -55], [-34, 13, -70], [-57, 5, -70], [-57, 2, -61]]);
 
 const cs = rackPipe(W, 'Cooling water supply', 1, 0, [-147, 1.6, 37.4, 16, -126], [98, 2, 40, 16]); rackPipe(W, 'Cooling water return', 1, 1, [98, 4.4, 43.6, 14.5, 96], [-131, 1.6, 58, 58, -128]);
 for (const x of [-38, -30.5, -23, -15.5, 47, 54, 104, 111]) pipe(W, 'Cooling water branches', .38, [[x + 2.3, 1, 42], [x + 2.3, 4.6, 42], [x + .3, 7.4, 40.6]]);
 pipe(W, 'Condenser cooling water header', .7, [[-45, cs.y, cs.z], [-45, cs.yc + 1, cs.z], [-45, cs.yc + 1, 9.6], [-45, 1, 9.6], [-45, 1, 42], [-13, 1, 42]]); pipe(W, 'MR cooler water header', .55, [[40.5, cs.y, cs.z], [40.5, cs.yc + 1, cs.z], [40.5, cs.yc + 1, 9.6], [40.5, 1, 9.6], [40.5, 1, 44.4], [56.3, 1, 44.4], [56.3, 1, 42]]); pipe(W, 'Nitrogen cooler water header', .55, [[98, 1, 40], [98, 1, 44.4], [113.3, 1, 44.4], [113.3, 1, 42]]);
-pipe(W, 'Seawater from intake', 1, [[-147, 1.4, 170], [-147, 1.4, 102], [-172, 1.4, 102], [-172, 1.4, 58], [-163, 1.6, 58]]);
-rackPipe(S, 'Steam to amine reboilers', .4, 2, [34.5, 20.4, 68, 12, 41.8], [-93.5, 4.8, -40, -36, -86.6]); rackPipe(S, 'Steam to generators', .4, 2, [92.5, 20.4, 68, 12.8, 99.8], [-140, 10, 78, 14]);
+zone('site'); pipe(W, 'Seawater from intake', 1, [[-147, 1.4, 170], [-147, 1.4, 102], [-172, 1.4, 102], [-172, 1.4, 58], [-163, 1.6, 58]]);
+zone('train'); rackPipe(S, 'Steam to amine reboilers', .4, 2, [34.5, 20.4, 68, 12, 41.8], [-93.5, 4.8, -40, -36, -86.6]); rackPipe(S, 'Steam to generators', .4, 2, [92.5, 20.4, 68, 12.8, 99.8], [-140, 10, 78, 14]);
 rackPipe(X, 'Dry flare header', .6, 2, [161, 24, -27, -12, 157], [-219, 6.4, -118, -20]); rackPipe(X, 'Wet flare header', .5, 1, [-84, 12.8, -22, -15, -80], [-219, 6.4, -127, -22, -216.4]);
-pipe(X, 'Flare header to stack', .6, [[-232, 5, -118], [-262, 5, -118], [-262, 5, -150]]); pipe(X, 'Flare header to stack', .5, [[-232, 5, -127], [-260, 5, -127], [-260, 5, -150]]);
+zone('site'); pipe(X, 'Flare header to stack', .6, [[-232, 5, -118], [-262, 5, -118], [-262, 5, -150]]); pipe(X, 'Flare header to stack', .5, [[-232, 5, -127], [-260, 5, -127], [-260, 5, -150]]);
 
-// ---------------------------------------------------------------- rack and supports (drawn last: posts follow the pipe routes)
-I('civil', 'PR-01', 'Main pipe rack', '390 m long, 14 m wide, 4 levels', '', 'The spine of the train. It carries process lines, cooling water, flare headers and cables, with air coolers on its top deck.', () => {
-  for (let x = -195; x <= 195; x += 7.5) { for (const s of [-1, 1]) { beam([x, 0, s * 7], [x, 16, s * 7], .5); box(x, .3, s * 7, 1.4, .6, 1.4, C.conc); } for (const y of [5.9, 8.9, 11.9, 15.9]) beam([x, y, -7], [x, y, 7], .4); }
-  for (const s of [-1, 1]) for (const y of [7.4, 10.4, 15.9]) beam([-195, y, s * 7], [195, y, s * 7], .35);
-  for (let x = -195; x < 190; x += 37.5) for (const s of [-1, 1]) { beam([x, .4, s * 7], [x + 7.5, 7.4, s * 7], .25); beam([x + 7.5, .4, s * 7], [x, 7.4, s * 7], .25); }
-  for (const z of [-5, -3.8, 3.8, 5]) box(0, 14.2, z, 388, .18, .8, C.clad); for (let x = -195; x < 195; x += 7.5) beam([x, 14, -7], [x, 14, 7], .25);
-  box(0, 16, 7.6, 390, .12, 1.1, C.grate); rail(-195, 8.1, 195, 8.1, 16); stairs(-199, 2, 0, 16, 4); stairs(199, 2, 0, 16, 4); });
-I('civil', 'PR-02', 'Pipe supports', 'Along every branch', '', 'Steel posts that carry the pipes between the rack and the equipment.', () => { for (const [x, y, z, ax] of supports) { beam([x, 0, z], [x, y, z], .28); ax ? box(x, y - .1, z, .3, .22, 1.7) : box(x, y - .1, z, 1.7, .22, .3); } });
-
+export { I };
 export const TOUR = [
   ['SC-1001', 'Gas arrives from offshore', 'About 1.4 billion standard cubic feet a day comes ashore at 75 bar. The slug catcher settles out condensate and water.'],
   ['C-1101', 'CO₂ and H₂S are washed out', 'Amine solvent strips the gas to under 50 ppmv CO₂. More than that would freeze solid in the cold section.'],
+  ['F-2101', 'The H₂S becomes sulphur', 'Acid gas from the amine unit is enriched and burnt with a little air. Three catalyst stages and a tail gas unit recover over 99.8% of the sulphur.'],
   ['V-1201 A-F', 'The gas is dried', 'Molecular sieves take water down to under 0.1 ppmv. Two of the six beds are always being regenerated.'],
   ['V-1203 A/B', 'Mercury is removed', 'Even traces would corrode the aluminium tubes ahead, so guard beds hold it to 0.01 µg/Nm³.'],
   ['E-1604', 'Propane chills the gas to about -30 °C', 'Propane boils at four falling pressures. The same circuit also chills the mixed refrigerant.'],
   ['C-1301', 'Heavy hydrocarbons drop out', 'The scrub column removes benzene and C₅+. The three columns behind it split the liquids into ethane, propane, butane and condensate.'],
   ['GT-1601', 'Three gas turbines supply the cold', 'Each Frame 9E class turbine drives one refrigerant: propane, mixed refrigerant or nitrogen. Together they deliver about 275 MW.'],
-  ['E-1401', 'The gas turns to liquid', 'In the main cryogenic exchanger, mixed refrigerant takes the gas from about -33 to -115 °C, and it condenses under pressure.', true],
+  ['E-1401', 'The gas turns to liquid', 'In the main cryogenic exchanger, mixed refrigerant takes the gas from about -30 to -115 °C, and it condenses under pressure.', true],
   ['KT-1501 A-C', 'Nitrogen expands to -153 °C', 'Companders make the coldest refrigerant in the plant. This third loop is what separates the AP-X design from smaller trains.'],
   ['E-1501', 'LNG is subcooled to -150 °C', 'The nitrogen loop takes the last of the heat, which cuts mixed refrigerant flow per tonne by about 40%.', true],
   ['V-1701', 'Pressure drops and nitrogen flashes off', 'At close to atmospheric pressure the LNG settles at about -161 °C. The flash gas becomes turbine fuel.'],
-  ['T-2001A', 'LNG goes to storage', 'At 7.8 MMTPA the train fills about 47,000 m³ a day, on yearly average. That is a large LNG carrier every four days or so.'] ];
+  ['CB-2201', 'Helium is separated', 'Helium will not liquefy with the LNG, so it gathers in the flash gas. A cold box concentrates it, adsorbers purify it, and a liquefier takes it to -269 °C.'],
+  ['T-2001A', 'LNG goes to storage', 'At 7.8 MMTPA the train fills about 47,000 m³ a day, on yearly average. A cargo waits here for the next ship.'],
+  ['SHIP-1', 'A Q-Max loads at the jetty', 'The 266,000 m³ carrier takes about five and a half days of output. A Q-Flex waits at anchor for the berth.'] ];
 export { items };

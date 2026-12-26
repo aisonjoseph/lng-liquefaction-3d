@@ -8,7 +8,8 @@ export const C = { shell: 0xe9e7e0, clad: 0xd3dadd, steel: 0x7f8b91, conc: 0xbdb
 
 export const items = [];   // equipment, in drawing order
 export const lines = [];   // pipelines
-let cur = null;
+let cur = null, zoneName = 'train';
+export const zone = n => { zoneName = n; };                // tags later items and pipes: train (repeatable), site, or ccs
 
 class Buf {                // growing triangle buffer with vertex colours
   constructor() { this.p = []; this.n = []; this.c = []; this.i = []; this.a = []; }
@@ -35,11 +36,12 @@ class Buf {                // growing triangle buffer with vertex colours
 }
 
 // Start an equipment item. layer: shell (goes see-through), steel (stays solid), inner (seen only see-through), roof
-export function item(def, draw) {
-  cur = { ...def, shell: new Buf(), steel: new Buf(), inner: new Buf(), roof: new Buf() };
+export function item(def, draw, place = null) {           // place: matrix that moves the whole item, used for ships
+  cur = { ...def, zone: zoneName, place, shell: new Buf(), steel: new Buf(), inner: new Buf(), roof: new Buf() };
   draw(); items.push(cur); cur = null;
 }
-const put = (g, color, layer, m) => cur[layer].add(g, color, m);
+const put = (g, color, layer, m) => { if (m) g.applyMatrix4(m); cur[layer].add(g, color, cur.place); };
+export const solid = put;
 const M = (x, y, z, rx = 0, ry = 0, rz = 0, s) => new T.Matrix4().compose(new T.Vector3(x, y, z),
   new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), s || new T.Vector3(1, 1, 1));
 const rot = ax => ax === 'x' ? [0, 0, Math.PI / 2] : ax === 'z' ? [Math.PI / 2, 0, 0] : [0, 0, 0];
@@ -244,10 +246,10 @@ function fillet(raw, r) {
   out.push(v[v.length - 1]); return out;
 }
 export const supports = [];                                  // posts under runs away from the rack
-export function pipe(service, name, r, raw) {
+export function pipe(service, name, r, raw, posts = true) {
   const s = sweep(fillet(raw, r), r, r > .5 ? 14 : 9), b = new Buf(); b.add(s.geo, SERVICES[service].color); b.a = s.al;
-  lines.push({ service, name, r, len: s.len, buf: b, raw });
-  for (let i = 1; i < raw.length; i++) { const [a, c] = [raw[i - 1], raw[i]], L = Math.hypot(a[0] - c[0], a[2] - c[2]);
+  lines.push({ zone: zoneName, service, name, r, len: s.len, buf: b, raw });
+  if (posts) for (let i = 1; i < raw.length; i++) { const [a, c] = [raw[i - 1], raw[i]], L = Math.hypot(a[0] - c[0], a[2] - c[2]);
     if (Math.abs(a[1] - c[1]) < .1 && L > 9 && a[1] > 1.2) { const n = Math.floor(L / 9); for (let k = 1; k <= n; k++) { const f = k / (n + 1), x = a[0] + (c[0] - a[0]) * f, z = a[2] + (c[2] - a[2]) * f; if (Math.abs(z) > 9 || x > 188 || x < -196) supports.push([x, a[1] - r, z, Math.abs(a[0] - c[0]) > 1]); } } }
 }
 const TIERS = [6, 9, 12], used = [[], [], []];
@@ -266,4 +268,26 @@ export const SERVICES = {
   feed: { name: 'Feed and treated gas', color: 0xe3b505 }, lng: { name: 'LNG', color: 0x1769c2 }, c3: { name: 'Propane refrigerant', color: 0x2c9c5a },
   mr: { name: 'Mixed refrigerant', color: 0x8e44ad }, n2: { name: 'Nitrogen refrigerant', color: 0x25b3c2 }, amine: { name: 'Amine solvent', color: 0x8a5a2b },
   ngl: { name: 'NGL and condensate', color: 0xe8762c }, fuel: { name: 'Fuel, regeneration and boil-off gas', color: 0xc9a27a }, cw: { name: 'Cooling water', color: 0x3d6f8e },
-  steam: { name: 'Steam', color: 0xb8bec2 }, flare: { name: 'Flare and acid gas', color: 0xc8323a } };
+  steam: { name: 'Steam', color: 0xb8bec2 }, flare: { name: 'Flare, acid gas and CO₂', color: 0xc8323a },
+  sulphur: { name: 'Sulphur', color: 0xe9e04a }, helium: { name: 'Helium', color: 0xe58fb5 } };
+
+// ---- ships: drawn along z, bow at +z, waterline at y = 0
+function loft(L, y0, y1, w0, w1) {                         // hull band between two heights; w(t) is the half-breadth, t from -0.5 to 0.5
+  const n = 48, p = [], ix = [];
+  for (let i = 0; i <= n; i++) { const t = -.5 + i / n, z = t * L; for (const s of [-1, 1]) p.push(s * w0(t), y0, z, s * w1(t), y1, z); }
+  for (let i = 0; i < n; i++) { const a = i * 4, b = a + 4; ix.push(a, a + 1, b, b, a + 1, b + 1, a + 2, b + 2, a + 3, a + 3, b + 2, b + 3, a + 1, a + 3, b + 1, b + 1, a + 3, b + 3); }
+  ix.push(0, 2, 1, 1, 2, 3); for (let i = 0; i < n; i++) { const a = i * 4 + 1, b = a + 4; ix.push(a, a + 2, b, b, a + 2, b + 2); } ix.push(...ix.slice().reverse()); /* deck, then both faces */ const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); const f = g.toNonIndexed(); f.computeVertexNormals(); return f;
+}
+export function carrier(L, B, free, tanks) {
+  const h = B / 2, full = t => h * Math.min(1, t < -.38 ? .8 + (t + .5) * 1.67 : 1) * (t > .34 ? Math.sqrt(Math.max(.0004, 1 - ((t - .34) / .16) ** 2)) : 1), low = t => full(t) * (t < -.3 ? Math.max(.12, 1 - (-.3 - t) * 4.2) : t > .26 ? Math.max(.03, 1 - ((t - .26) / .235) ** 2) : 1);
+  put(loft(L, -12, 1.4, low, t => (full(t) + low(t)) / 2), 0xa63a2e, 'shell'); put(loft(L, 1.4, free, t => (full(t) + low(t)) / 2, full), 0x1f4e79, 'shell');
+  const z0 = -.315 * L, z1 = .36 * L, len = (z1 - z0) / tanks, w = h * .82;
+  const s = new T.Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.lineTo(w * .8, 7.5); s.lineTo(-w * .8, 7.5); s.closePath(); put(new T.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false }), 0xb5483a, 'shell', M(0, free, z0));
+  for (let i = 0; i < tanks; i++) { const z = z0 + len * (i + .5), k = i === tanks - 1 ? .8 : 1; box(0, free - 8.5, z, w * 1.9 * k, 23, len - 4, C.liquid, 'inner'); box(0, free + 4, z, w * 1.55 * k, 2, len - 5, C.liquid, 'inner'); cyl(0, free + 9, z, 2.2, 3.4, C.shell, 'y', 'steel'); box(4, free + 8.6, z + 3, 3, 2.2, 5, C.steel); cyl(-5, free + 9.6, z - 4, .3, 4.5, C.steel, 'y', 'steel', 8); }
+  for (const [x, c] of [[-3.2, C.shell], [-1.6, 0xc9a27a], [1.6, C.shell]]) cyl(x, free + 9.6, (z0 + z1) / 2, .45, z1 - z0 - 6, c, 'z', 'steel', 10); rail(-w * .8, z0, -w * .8, z1, free + 7.5); rail(w * .8, z0, w * .8, z1, free + 7.5);
+  for (const e of [-1, 1]) for (const z of [-9, -4.5, 0, 4.5, 9]) { cyl(e * h * .62, free + 9.4, z, .4, h * .72, z ? C.shell : 0xc9a27a, 'x', 'steel', 10); cyl(e * (h - 1.1), free + 9.4, z, .65, .3, C.steel, 'x', 'steel', 12); } for (const e of [-1, 1]) box(e * (h - 2.6), free + 4, 0, 3.6, 8, 24, C.steel);
+  const zs = -.385 * L; box(0, free + 11, zs, B * .72, 22, 15, C.shell, 'shell'); box(0, free + 24, zs + 1, B * .98, 4, 9, C.shell, 'shell'); box(0, free + 24.6, zs + 5.6, B * .95, 1.6, .2, C.glass); for (let i = 0; i < 5; i++) box(0, free + 4 + i * 3.8, zs + 7.6, B * .64, 1.1, .2, C.glass); cyl(0, free + 31, zs, .5, 10, C.shell, 'y', 'steel', 8); box(0, free + 32, zs, 7, .4, .5, C.shell);
+  for (const e of [-1, 1]) { box(e * 7, free + 14, zs - 15, 6, 28, 8, 0x1f4e79, 'shell'); box(e * 7, free + 24, zs - 15, 6.2, 3, 8.2, C.shell, 'shell'); cyl(e * 7, free + 29, zs - 15, 1, 3, C.dark, 'y', 'steel', 12); box(e * h * .84, free + 7, zs - 3, 3, 3, 10, 0xff6b1a); }
+  box(-h * .42, free + 10.5, z0 + 13, 11, 6, 17, C.clad, 'shell'); box(0, free + .8, .43 * L, 6, 1.6, 5, C.steel); cyl(0, free + 8, .455 * L, .4, 16, C.shell, 'y', 'steel', 8); for (const e of [-1, 1]) for (const t of [.42, -.47]) cyl(e * 7, free + 1, t * L, .9, 3, C.steel, 'x', 'steel', 10);
+}
+export function tug(x, z, y) { put(loft(32, -2, 3, t => 5.5 * (t > .2 ? Math.sqrt(Math.max(.01, 1 - ((t - .2) / .3) ** 2)) : .95), t => 6 * (t > .2 ? Math.sqrt(Math.max(.02, 1 - ((t - .2) / .3) ** 2)) : 1)), 0x2d3a40, 'shell', M(x, y, z)); box(x, y + 5, z + 1, 7, 4, 10, C.shell, 'shell'); box(x, y + 8.4, z + 2, 5, 2.8, 5, C.glass, 'shell'); cyl(x, y + 12, z, .25, 6, C.steel, 'y', 'steel', 8); cyl(x, y + 7, z - 6, .8, 5, 0xff6b1a, 'y', 'steel', 10); box(x, y + 2.6, z - 1, 13, .8, 30, C.dark); }
