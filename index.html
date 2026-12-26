@@ -32,8 +32,8 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1 1 auto}
 .mute{color:var(--mute);font-size:14px}
 #find{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:4px;background:var(--soft);font-size:16px}
-#list button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:8px 2px;align-items:baseline;background:none}#list b{font-weight:600;flex:0 0 104px;font-size:14px}
-#list button:hover{background:var(--soft)}
+#list button,.eq button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:8px 2px;align-items:baseline;background:none}#list b,.eq b{font-weight:600;flex:0 0 104px;font-size:14px}
+#list button:hover,.eq button:hover{background:var(--soft)}
 .sw{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--rule);cursor:pointer}.sw input{width:20px;height:20px;accent-color:var(--deep);margin:0}.sw i{width:26px;height:8px;border-radius:4px;margin-left:auto}
 #cap{width:100%;accent-color:var(--hot);min-height:44px;margin:0}.big{font:600 46px/1 "Barlow Condensed","Arial Narrow",sans-serif;display:block}
 .pw{display:grid;grid-template-columns:120px minmax(0,1fr) 62px;gap:8px;align-items:center;margin:6px 0;font-size:15px}.pw i{height:16px;display:block}.pw b{text-align:right;font-weight:600}
@@ -41,6 +41,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0
 .steps{list-style:none;padding:0;margin:0 0 14px;counter-reset:s}.steps li{counter-increment:s;position:relative;padding-left:34px;margin:0}.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center;z-index:1}.steps li::after{content:"";position:absolute;left:10px;top:10px;bottom:-10px;width:4px;background:var(--c)}.steps li:last-child::after{bottom:auto;height:14px}
 .steps button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 8px;border-radius:4px;line-height:1.4}.steps button:hover,.steps [aria-current]{background:var(--soft)}.steps strong,.steps em,.steps span{display:block}.steps strong{font-weight:600}.steps em{font-style:normal;font-size:14px;color:var(--mute)}.steps em:first-of-type{color:var(--ink);font-weight:500}.steps span{font-size:15px;margin-top:2px}.pass{grid-template-columns:minmax(0,1fr)}.pass dt{color:var(--ink);font-weight:600}.pass dd{font-weight:400;margin:-6px 0 4px}
 table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:500;color:var(--mute)}td,th{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}.key{display:flex;gap:10px;padding:6px 0;line-height:1.3}.key i{flex:0 0 26px;height:18px;border-radius:3px;margin-top:1px}.key small{display:block;color:var(--mute);font-size:13px}
+.eq summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;border-bottom:1px solid var(--rule)}.eq summary::before{content:"+";width:20px;color:var(--mute)}.eq[open] summary::before{content:"\2212"}.eq small{display:block;color:var(--mute);font-size:14px}.seg{margin-bottom:10px}.seg:empty{display:none}.seg button{padding:0 6px}
 a{color:inherit}ul{padding-left:18px;margin:0 0 12px}li{margin-bottom:6px}
 @media(max-width:820px){body{grid-template:auto minmax(0,1fr) 44%/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--rule)}header{padding:8px 14px}h1{font-size:21px}header p{display:none}[role=tablist]{padding:5px}.pane{padding:12px 16px 20px}.bar{left:8px;right:8px;bottom:8px}.bar{flex-wrap:nowrap}.bar button,.bar select{padding:0 9px;font-size:15px;white-space:nowrap}.bar select{flex:1 1 60px}}
 @media(max-width:820px) and (orientation:landscape),(max-height:480px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 44%}header p{display:none}}
@@ -75,6 +76,9 @@ a{color:inherit}ul{padding-left:18px;margin:0 0 12px}li{margin-bottom:6px}
 <li><a href="https://www.chiyodacorp.com/en/about/assets/MajorProjects_202512.pdf">Chiyoda: major LNG projects</a></li>
 <li><a href="https://www.chiyodacorp.com/jp/media/assets/GVC_202506.pdf">Chiyoda: LNG plant experience</a></li>
 <li><a href="https://ten.com/sites/energies/files/2024-06/QatarEnergy-North-Field-East-Case-Study.pdf">Technip Energies: North Field East</a></li>
+<li><a href="https://www.qatarenergylng.qa/Operations/LNG-trains">QatarEnergy LNG: trains, tanks and berths</a></li>
+<li><a href="https://www.turbomachinerymag.com/view/baker-hughes-receives-major-order-for-north-field-east-project-in-qatar">Turbomachinery: North Field East compressors</a></li>
+<li><a href="https://www.offshore-technology.com/projects/north-field-expansion-project/">Offshore Technology: North Field expansion</a>. Each Chiyoda item card links its own sources</li>
 <li><a href="https://lngprime.com/breaking-news/qatar-petroleum-awards-giant-lng-expansion-contract-to-chiyoda-and-technip/11608">LNG Prime: North Field East contract</a></li>
 <li><a href="https://www.ou.edu/class/che-design/a-design/projects-2008/LNG.pdf">University of Oklahoma: AP-X refrigerant study</a></li>
 <li><a href="https://www.aidic.it/cet/15/45/100.pdf">Chemical Engineering Transactions: helium extraction</a></li>
